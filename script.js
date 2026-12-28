@@ -2,6 +2,7 @@ import { isSupabaseConfigured, supabase } from "./src/supabase.js";
 import { initializeBudget } from "./src/budget.js";
 import { initializeLectureNotes } from "./src/lecture-notes.js";
 import { initializeCalendar } from "./src/calendar.js";
+import { initializeStudentProfile } from "./src/student-profile.js";
 
 const authScreen = document.querySelector("#auth-screen");
 const workspaceShell = document.querySelector("#workspace-shell");
@@ -205,11 +206,16 @@ const calendar = initializeCalendar({
   supabase,
   getCurrentUserId: () => currentUserId,
 });
+const studentProfile = initializeStudentProfile({
+  supabase,
+  getCurrentUserId: () => currentUserId,
+});
 
 function resetPrivateWorkspace() {
   budget.reset();
   lectureNotes.reset();
   calendar.reset();
+  studentProfile.reset();
   document.querySelector("#deadline-count").textContent = "0";
   document.querySelector("#file-count").textContent = "0";
   document.querySelector("#connected-count").textContent = "0";
@@ -418,6 +424,7 @@ async function showSignedIn(user) {
     await Promise.all([
       loadPrivateWorkspaceData(user.id),
       calendar.load(),
+      studentProfile.load(user.id),
       loadUserPreferences(user.id),
       budget.load(user.id),
       lectureNotes.load(user.id),

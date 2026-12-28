@@ -549,6 +549,34 @@ h1 { margin: 0; color: var(--ink); font-size: clamp(36px, 3.25vw, 49px); line-he
 .account-settings-message { min-height: 18px; margin: 8px 0 12px; color: #64745f; font-size: 11px; line-height: 1.5; }
 .account-settings-message:empty { display: none; }
 .profile-panel button:disabled { cursor: wait; opacity: .6; }
+.student-profile-panel form { max-width: 900px; }
+.student-profile-section { margin: 0 0 23px; border-top: 1px solid #eff0e9; padding-top: 17px; }
+.student-profile-section h3 { margin: 0 0 13px; color: #43574a; font: 20px/1.2 var(--serif); }
+.student-profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+.student-profile-grid .auth-field { min-width: 0; margin-bottom: 12px; }
+.student-profile-grid .auth-field input, .student-profile-grid .auth-field textarea, .student-profile-grid .auth-profile-field select { width: 100%; min-height: 39px; border: 1px solid #dfe3d9; border-radius: 7px; padding: 9px 10px; background: #fffefa; color: var(--ink); font-size: 11px; }
+.student-profile-grid .auth-field textarea { resize: vertical; line-height: 1.5; }
+.student-profile-grid .auth-field small { display: block; margin-top: 3px; }
+.student-profile-wide { grid-column: 1 / -1; }
+.auth-profile-field { display: grid; align-content: start; gap: 7px; margin-bottom: 12px; color: #48574e; font-size: 11px; font-weight: 600; }
+.auth-profile-field select { font: 11px var(--sans); }
+.student-profile-fieldset { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px 14px; margin: 0 0 12px; border: 1px solid #e5e8df; border-radius: 7px; padding: 9px 11px 11px; color: #5e6d61; font-size: 10px; }
+.student-profile-fieldset legend { padding: 0 4px; color: #48574e; font-size: 10px; font-weight: 600; }
+.student-profile-fieldset label { display: inline-flex; align-items: center; gap: 5px; }
+.student-profile-fieldset input { accent-color: #708768; }
+.sector-preference-add { display: flex; max-width: 720px; align-items: flex-end; gap: 10px; }
+.sector-preference-add .auth-field { min-width: 0; flex: 1; margin: 0 0 12px; }
+.sector-preference-add input { width: 100%; min-height: 39px; border: 1px solid #dfe3d9; border-radius: 7px; padding: 0 10px; background: #fffefa; color: var(--ink); font-size: 11px; }
+.sector-preference-add .button { min-height: 39px; margin-bottom: 12px; white-space: nowrap; }
+.sector-preference-list { display: grid; max-width: 820px; }
+.sector-preference-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #eff0e9; padding: 10px 0; }
+.sector-preference-name { min-width: 0; color: #42564a; font-size: 11px; font-weight: 600; overflow-wrap: anywhere; }
+.sector-preference-controls { display: flex; flex: 0 0 auto; align-items: center; gap: 5px; }
+.sector-preference-controls select { min-height: 32px; border: 1px solid #dfe3d9; border-radius: 6px; padding: 0 8px; background: #fffefa; color: #58685b; font-size: 10px; }
+.sector-order-button, .sector-remove-button { display: grid; min-width: 30px; min-height: 30px; place-items: center; border: 1px solid #e1e4dc; border-radius: 6px; background: #fffefa; color: #63765b; cursor: pointer; font-size: 12px; }
+.sector-remove-button { padding: 0 8px; color: #8b6259; font-size: 9px; }
+.sector-order-button:disabled { cursor: not-allowed; opacity: .4; }
+.sector-preference-empty { margin: 0; border-top: 1px solid #eff0e9; padding: 12px 0; color: #838d82; font-size: 10px; line-height: 1.5; }
 .danger-panel { border-color: #ead9d4; }
 .danger-panel .detail-panel-heading { border-color: #f0e2dd; }
 .danger-panel .eyebrow { color: #a05245; }
@@ -961,4 +989,10 @@ h1 { margin: 0; color: var(--ink); font-size: clamp(36px, 3.25vw, 49px); line-he
   .budget-limit-presets { gap: 5px; }
   .budget-limit-presets > span { flex-basis: 100%; }
   .budget-limit-presets button { min-height: 29px; padding: 0 9px; font-size: 9px; }
+  .student-profile-grid { grid-template-columns: 1fr; }
+  .student-profile-wide { grid-column: auto; }
+  .sector-preference-add { align-items: stretch; flex-direction: column; gap: 0; }
+  .sector-preference-add .button { align-self: flex-start; }
+  .sector-preference-row { align-items: flex-start; flex-direction: column; }
+  .sector-preference-controls { width: 100%; flex-wrap: wrap; }
 }
