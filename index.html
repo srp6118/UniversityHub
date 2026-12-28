@@ -778,7 +778,7 @@
 
         <section class="view-page detail-page" id="profile-page" data-view="profile" hidden>
           <header class="page-header">
-            <div><p class="eyebrow">Your account</p><h1>Profile &amp; settings<span class="heading-period">.</span></h1><p class="page-description">Update your profile, manage your password, or permanently delete your University Hub account. While you use the app, a timestamp is updated about once a minute to estimate active-member counts; moderators cannot see your pages or private content.</p></div>
+            <div><p class="eyebrow">Your account</p><h1>Profile &amp; settings<span class="heading-period">.</span></h1><p class="page-description">Keep your account details and optional career profile current. Manage your password or permanently delete your University Hub account. Moderators cannot see your private profile information.</p></div>
           </header>
           <section class="detail-panel profile-panel">
             <div class="detail-panel-heading"><div><p class="eyebrow">Personal details</p><h2>Your profile</h2></div></div>
@@ -788,6 +788,69 @@
               <p class="account-settings-message" id="profile-message" role="status" aria-live="polite"></p>
               <button class="button button-dark" id="profile-save-button" type="submit">Save profile</button>
             </form>
+          </section>
+          <section class="detail-panel profile-panel student-profile-panel">
+            <div class="detail-panel-heading"><div><p class="eyebrow">Optional · private to you</p><h2>Academic &amp; career profile</h2></div></div>
+            <p class="page-description profile-panel-description">Add only what you want to use for opportunity recommendations. You can edit or remove these details at any time. We do not infer or invent qualifications.</p>
+            <form id="student-profile-form">
+              <div class="student-profile-section">
+                <h3>Location &amp; work preferences</h3>
+                <div class="student-profile-grid">
+                  <label class="auth-field"><span>Current location</span><input name="current_location" type="text" maxlength="160" autocomplete="address-level2" placeholder="City, region, or country" /></label>
+                  <label class="auth-field"><span>Preferred work locations</span><input name="preferred_locations" type="text" maxlength="1000" placeholder="Separate locations with commas" /></label>
+                  <label class="auth-profile-field"><span>Open to relocating?</span><select name="willing_to_relocate"><option value="">Not specified</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+                  <fieldset class="student-profile-fieldset">
+                    <legend>Work arrangements</legend>
+                    <label><input name="work_arrangements" type="checkbox" value="onsite" /> On-site</label>
+                    <label><input name="work_arrangements" type="checkbox" value="hybrid" /> Hybrid</label>
+                    <label><input name="work_arrangements" type="checkbox" value="remote" /> Remote</label>
+                  </fieldset>
+                  <label class="auth-field student-profile-wide"><span>Right-to-work notes <small>Optional; never enter passport, ID, or document numbers.</small></span><textarea name="right_to_work_note" rows="2" maxlength="500" placeholder="For example, locations where you are already authorised to work"></textarea></label>
+                </div>
+              </div>
+              <div class="student-profile-section">
+                <h3>Education</h3>
+                <div class="student-profile-grid">
+                  <label class="auth-field"><span>University or institution</span><input name="institution" type="text" maxlength="200" autocomplete="organization" /></label>
+                  <label class="auth-field"><span>Degree subject</span><input name="degree_subject" type="text" maxlength="200" placeholder="Any subject or combined degree" /></label>
+                  <label class="auth-field"><span>Degree type</span><input name="degree_type" type="text" maxlength="100" placeholder="For example, BA, BSc, MSc, apprenticeship" /></label>
+                  <label class="auth-field"><span>Current year or level</span><input name="year_of_study" type="text" maxlength="80" placeholder="For example, second year" /></label>
+                  <label class="auth-field"><span>Expected graduation</span><input name="expected_graduation" type="date" /></label>
+                  <label class="auth-field"><span>Grades or academic results <small>Optional</small></span><input name="grades" type="text" maxlength="300" /></label>
+                  <label class="auth-field student-profile-wide"><span>Relevant modules <small>Separate entries with commas</small></span><input name="modules" type="text" maxlength="3000" /></label>
+                  <label class="auth-field student-profile-wide"><span>Qualifications and certifications <small>Separate entries with commas</small></span><input name="certifications" type="text" maxlength="3000" /></label>
+                  <label class="auth-field student-profile-wide"><span>Academic achievements <small>Optional</small></span><textarea name="achievements" rows="3" maxlength="3000"></textarea></label>
+                </div>
+              </div>
+              <div class="student-profile-section">
+                <h3>Experience &amp; interests</h3>
+                <div class="student-profile-grid">
+                  <label class="auth-field student-profile-wide"><span>Skills <small>Technical or transferable; separate entries with commas</small></span><input name="skills" type="text" maxlength="5000" placeholder="For example, Python, customer service, research" /></label>
+                  <label class="auth-field student-profile-wide"><span>Languages <small>Separate entries with commas</small></span><input name="languages" type="text" maxlength="2000" /></label>
+                  <label class="auth-field student-profile-wide"><span>Career interests <small>Separate entries with commas</small></span><input name="career_interests" type="text" maxlength="2500" placeholder="Roles, themes, or problems you would like to explore" /></label>
+                  <label class="auth-field student-profile-wide"><span>Employers to follow <small>Separate entries with commas</small></span><input name="preferred_employers" type="text" maxlength="5000" placeholder="Add organisations you would like to keep an eye on" /></label>
+                  <label class="auth-field student-profile-wide"><span>Work and volunteering experience <small>Summarise roles you have actually held</small></span><textarea name="experience_summary" rows="4" maxlength="5000"></textarea></label>
+                  <label class="auth-field"><span>LinkedIn profile</span><input name="linkedin_url" type="url" inputmode="url" maxlength="500" autocomplete="url" placeholder="https://www.linkedin.com/in/…" /></label>
+                  <label class="auth-field"><span>Availability</span><input name="availability" type="text" maxlength="1000" placeholder="For example, summer dates or hours per week" /></label>
+                  <label class="auth-field"><span>Minimum salary expectation <small>Optional · GBP per year</small></span><input name="salary_min_gbp" type="number" min="0" max="10000000" step="0.01" inputmode="decimal" /></label>
+                  <label class="auth-field"><span>Maximum salary expectation <small>Optional · GBP per year</small></span><input name="salary_max_gbp" type="number" min="0" max="10000000" step="0.01" inputmode="decimal" /></label>
+                </div>
+              </div>
+              <p class="account-settings-message" id="student-profile-message" role="status" aria-live="polite"></p>
+              <button class="button button-dark" id="student-profile-save" type="submit">Save career profile</button>
+            </form>
+          </section>
+          <section class="detail-panel profile-panel student-sector-panel">
+            <div class="detail-panel-heading"><div><p class="eyebrow">Personalise discovery</p><h2>Industry &amp; sector preferences</h2></div></div>
+            <p class="page-description profile-panel-description">Choose several sectors, set priorities, exclude areas you do not want, or add your own. This is only your recommendation filter; it will not limit the shared opportunity catalogue.</p>
+            <div class="sector-preference-add">
+              <label class="auth-field" for="sector-preference-input"><span>Add an industry or employer area</span><input id="sector-preference-input" type="text" list="sector-suggestions" maxlength="100" placeholder="Choose a suggestion or enter a custom sector" /></label>
+              <datalist id="sector-suggestions"></datalist>
+              <button class="button button-outline" id="sector-preference-add" type="button">Add sector</button>
+            </div>
+            <div class="sector-preference-list" id="sector-preference-list"></div>
+            <p class="account-settings-message" id="sector-preference-message" role="status" aria-live="polite"></p>
+            <button class="button button-dark" id="sector-preference-save" type="button">Save sector preferences</button>
           </section>
           <section class="detail-panel profile-panel">
             <div class="detail-panel-heading"><div><p class="eyebrow">Account security</p><h2>Change your password</h2></div></div>
