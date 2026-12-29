@@ -23,7 +23,7 @@ No confirmed critical or high-severity vulnerability was established in this rev
 
 Automated coverage has been added for synthetic two-account RLS, attempted cross-account writes/deletes, anonymous access, private Storage, moderator self-elevation, token-table access, audit privacy, rate-limit permissions, protected Edge Function authentication, CORS, and Vercel headers. The Supabase suite is deliberately restricted to an explicitly enabled loopback test project; it must never be pointed at production.
 
-The current frontend build, full dependency audit, static header test, and diff whitespace check passed. The two-account/database/Edge Function tests are present but were skipped locally because Docker/Podman is unavailable; `supabase start` could not start the isolated test stack. CI is configured to run them on GitHub Actions. Production headers were previously observed without the new protections; this branch does not change them.
+The frontend build, full dependency audit, static header and CORS tests, and diff whitespace check passed. Hosted GitHub Actions started an isolated Supabase stack, applied the migration, and passed the synthetic-account RLS, Storage, moderator/MFA, rate-limit, and Edge Function authentication tests. Those integration tests were skipped locally because Docker/Podman is unavailable. Production headers were previously observed without the new protections; this branch does not change them.
 
 ## Remaining risks and manual checks
 
