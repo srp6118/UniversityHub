@@ -1,5 +1,15 @@
 # University Hub
 
+University Hub is a private student workspace for planning, budgeting, lecture notes and connected university services. The frontend uses Vite and JavaScript, with Supabase Auth, Postgres, Storage and Edge Functions for backend features.
+
+## Development guide
+
+- Run `npm ci` then `npm run dev` for local development. Run `npm run build` for a production build and `npm run preview` to preview it.
+- The website entry points are `index.html`, `script.js` and `styles.css`. Focused modules live in `src/`, backend functions and migrations in `supabase/`, and planning documents in `docs/`.
+- See [Development workflow](DEVELOPMENT-WORKFLOW.md) for branches, pull requests, deployment and recovery. Copilot guidance lives in `.github/copilot-instructions.md`.
+- Vercel deploys the production branch through its project integration. Supabase migrations, Edge Functions and secrets require separate deployment and configuration. Review the setup below before deploying.
+
+
 The dashboard uses Supabase Auth for accounts and Supabase Postgres/Storage for private user data.
 
 ## Run locally
