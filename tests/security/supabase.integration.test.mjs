@@ -74,7 +74,7 @@ test("synthetic accounts cannot cross private-data or privilege boundaries", {
       });
       assert.ifError(signInError);
       assert.ok(sessionData.session?.access_token);
-      accounts.push({ id: data.user.id, client });
+      accounts.push({ id: data.user.id, email, client });
     }
 
     const [accountA, accountB] = accounts;
@@ -286,6 +286,23 @@ test("synthetic accounts cannot cross private-data or privilege boundaries", {
       friendlyName: "Local security test",
     });
     assert.ifError(enrollError);
+
+    const { data: enrollmentChallenge, error: enrollmentChallengeError } = await accountB.client.auth.mfa
+      .challenge({ factorId: enrolledFactor.id });
+    assert.ifError(enrollmentChallengeError);
+    const { error: enrollmentVerifyError } = await accountB.client.auth.mfa.verify({
+      factorId: enrolledFactor.id,
+      challengeId: enrollmentChallenge.id,
+      code: currentTotp(enrolledFactor.totp.secret),
+    });
+    assert.ifError(enrollmentVerifyError);
+    assert.ifError((await accountB.client.auth.signOut()).error);
+    const { error: mfaSignInError } = await accountB.client.auth.signInWithPassword({
+      email: accountB.email,
+      password: syntheticPassword,
+    });
+    assert.ifError(mfaSignInError);
+
     const { error: missingMfaError } = await accountB.client.functions.invoke(
       "moderator-activity",
       { body: { page: 1 } },
@@ -295,9 +312,8 @@ test("synthetic accounts cannot cross private-data or privilege boundaries", {
     const missingMfaBody = await missingMfaError.context.clone().json();
     assert.match(missingMfaBody.error, /multi-factor verification/i);
 
-    const { data: mfaChallenge, error: challengeError } = await accountB.client.auth.mfa.challenge({
-      factorId: enrolledFactor.id,
-    });
+    const { data: mfaChallenge, error: challengeError } = await accountB.client.auth.mfa
+      .challenge({ factorId: enrolledFactor.id });
     assert.ifError(challengeError);
     const { error: verifyFactorError } = await accountB.client.auth.mfa.verify({
       factorId: enrolledFactor.id,
