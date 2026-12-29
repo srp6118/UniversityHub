@@ -18,5 +18,56 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm audit --audit-level=high
       - run: npm run build
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.8.0
+      - run: supabase start
+      - name: Export local Supabase test credentials
+        run: |
+          supabase status --output env > "$RUNNER_TEMP/supabase.env"
+          node --input-type=commonjs -e '
+            const fs = require("node:fs");
+            const lines = fs.readFileSync(process.env.RUNNER_TEMP + "/supabase.env", "utf8").split(/\r?\n/);
+            const values = Object.fromEntries(lines.flatMap((line) => {
+              const match = line.match(/^(API_URL|SUPABASE_URL|ANON_KEY|SUPABASE_ANON_KEY|SERVICE_ROLE_KEY|SUPABASE_SERVICE_ROLE_KEY)=(.*)$/);
+              if (!match) return [];
+              const value = match[2].trim().startsWith("\"") ? JSON.parse(match[2]) : match[2].trim();
+              return [[match[1], value]];
+            }));
+            const url = values.SUPABASE_URL ?? values.API_URL;
+            const anon = values.SUPABASE_ANON_KEY ?? values.ANON_KEY;
+            const service = values.SUPABASE_SERVICE_ROLE_KEY ?? values.SERVICE_ROLE_KEY;
+            if (!url || !anon || !service) throw new Error("Local Supabase credentials were not returned.");
+            fs.appendFileSync(process.env.GITHUB_ENV, `SUPABASE_URL=${url}\nSUPABASE_ANON_KEY=${anon}\nSUPABASE_SERVICE_ROLE_KEY=${service}\nSUPABASE_SECURITY_TESTS=1\n`);
+          '
+      - name: Run isolated Supabase security tests
+        run: |
+          supabase functions serve --no-verify-jwt > "$RUNNER_TEMP/edge-functions.log" 2>&1 &
+          function_pid=$!
+          echo "$function_pid" > "$RUNNER_TEMP/edge-functions.pid"
+          trap 'kill "$function_pid" 2>/dev/null || true' EXIT
+          ready=false
+          for attempt in $(seq 1 45); do
+            status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+              --max-time 2 --request POST \
+              --header "apikey: $SUPABASE_ANON_KEY" \
+              --header "content-type: application/json" \
+              --data '{}' \
+              "$SUPABASE_URL/functions/v1/account-delete" || true)
+            if [ "$status" = "401" ]; then
+              ready=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" != "true" ]; then
+            cat "$RUNNER_TEMP/edge-functions.log"
+            exit 1
+          fi
+          npm run test:security
+      - name: Stop local Supabase
+        if: always()
+        run: supabase stop --no-backup
       - run: git diff --check

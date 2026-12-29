@@ -549,6 +549,13 @@ h1 { margin: 0; color: var(--ink); font-size: clamp(36px, 3.25vw, 49px); line-he
 .account-settings-message { min-height: 18px; margin: 8px 0 12px; color: #64745f; font-size: 11px; line-height: 1.5; }
 .account-settings-message:empty { display: none; }
 .profile-panel button:disabled { cursor: wait; opacity: .6; }
+.mfa-enrollment-setup { max-width: 420px; margin: 18px 0; }
+.mfa-enrollment-setup > img { display: block; width: 180px; height: 180px; margin-bottom: 12px; border: 1px solid #e3e5dc; background: #fff; }
+.mfa-enrollment-setup > p { color: #64745f; font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
+.mfa-enrollment-setup code { color: var(--ink); font-size: 12px; user-select: all; }
+.mfa-enrollment-setup form { display: grid; grid-template-columns: repeat(2, max-content); gap: 8px; }
+.mfa-enrollment-setup form .auth-field { grid-column: 1 / -1; }
+.mfa-enrollment-setup form button { white-space: nowrap; }
 .student-profile-panel form { max-width: 900px; }
 .student-profile-section { margin: 0 0 23px; border-top: 1px solid #eff0e9; padding-top: 17px; }
 .student-profile-section h3 { margin: 0 0 13px; color: #43574a; font: 20px/1.2 var(--serif); }

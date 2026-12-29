@@ -6,10 +6,13 @@ import {
 import {
   createAdminClient,
   decryptTokenPayload,
+  enforceRateLimit,
   getEnv,
   jsonResponse,
   normalizeCanvasUrl,
   preflightResponse,
+  readJsonBody,
+  requestErrorResponse,
   requireUser,
   encryptTokenPayload,
 } from "../_shared/oauth.ts";
@@ -439,21 +442,15 @@ Deno.serve(async (request) => {
 
   try {
     const user = await requireUser(request);
-    if (Number(request.headers.get("content-length") ?? 0) > 16_384) {
-      return jsonResponse(request, { error: "Search request is too large." }, 413);
-    }
-    const body: unknown = await request.json();
-    const query = normalizeSearchQuery(
-      body && typeof body === "object" ? (body as Record<string, unknown>).query : null,
-    );
-    const requestedAssistant = body && typeof body === "object"
-      ? (body as Record<string, unknown>).assistantProvider
-      : null;
+    const admin = createAdminClient();
+    await enforceRateLimit(admin, user.id, "workspace-search", 20, 60);
+    const body = await readJsonBody(request, 16_384);
+    const query = normalizeSearchQuery(body.query);
+    const requestedAssistant = body.assistantProvider;
     const assistantProvider: AIProvider = requestedAssistant === "openai" ||
         requestedAssistant === "anthropic" || requestedAssistant === "local"
       ? requestedAssistant
       : "openai";
-    const admin = createAdminClient();
     const { data: tokenRows, error: tokenError } = await admin
       .from("oauth_tokens")
       .select("user_id, provider, encrypted_payload, expires_at")
@@ -537,6 +534,15 @@ Deno.serve(async (request) => {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
+    if (
+      message === "Unauthorized" ||
+      message === "RATE_LIMITED" ||
+      message === "REQUEST_TOO_LARGE" ||
+      message === "INVALID_JSON" ||
+      message === "INVALID_CONTENT_TYPE"
+    ) {
+      return requestErrorResponse(request, error, "Search could not be completed.");
+    }
     const status = message === "Unauthorized" ? 401 : message.startsWith("Enter ") ||
         message.startsWith("Use ") || message.startsWith("Search queries")
       ? 400

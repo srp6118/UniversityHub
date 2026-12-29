@@ -4,9 +4,12 @@ import {
 } from "../_shared/assistant.ts";
 import {
   createAdminClient,
+  enforceRateLimit,
   encryptTokenPayload,
   jsonResponse,
   preflightResponse,
+  readJsonBody,
+  requestErrorResponse,
   requireUser,
 } from "../_shared/oauth.ts";
 
@@ -19,18 +22,15 @@ Deno.serve(async (request) => {
 
   try {
     const user = await requireUser(request);
-    if (Number(request.headers.get("content-length") ?? 0) > 4096) {
-      return jsonResponse(request, { error: "Request is too large." }, 413);
-    }
-    const body: unknown = await request.json();
-    const values = body && typeof body === "object" ? body as Record<string, unknown> : {};
+    const admin = createAdminClient();
+    await enforceRateLimit(admin, user.id, "assistant-provider", 5, 3600);
+    const values = await readJsonBody(request, 4096);
     const action = values.action;
     const provider = values.provider;
     if (provider !== "openai" && provider !== "anthropic") {
       return jsonResponse(request, { error: "Choose OpenAI or Anthropic." }, 400);
     }
 
-    const admin = createAdminClient();
     if (action === "status") {
       const { data, error } = await admin
         .from("ai_provider_tokens")
@@ -78,7 +78,15 @@ Deno.serve(async (request) => {
     return jsonResponse(request, { connected: true, provider, model });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    if (message === "Unauthorized") return jsonResponse(request, { error: message }, 401);
+    if (
+      message === "Unauthorized" ||
+      message === "RATE_LIMITED" ||
+      message === "REQUEST_TOO_LARGE" ||
+      message === "INVALID_JSON" ||
+      message === "INVALID_CONTENT_TYPE"
+    ) {
+      return requestErrorResponse(request, error, "Could not update AI provider settings.");
+    }
     if (message.includes("AI provider request failed")) {
       return jsonResponse(request, {
         error: "Could not verify that API key. Check the key and its API access, then try again.",

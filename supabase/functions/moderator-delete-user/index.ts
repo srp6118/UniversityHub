@@ -1,8 +1,12 @@
 import { deleteUserAccount } from "../_shared/account.ts";
 import {
+  enforceRateLimit,
   jsonResponse,
   preflightResponse,
+  readJsonBody,
+  requestErrorResponse,
   requireModerator,
+  writeModeratorAudit,
 } from "../_shared/oauth.ts";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -16,7 +20,8 @@ Deno.serve(async (request) => {
 
   try {
     const { user, admin } = await requireModerator(request);
-    const body = await request.json();
+    await enforceRateLimit(admin, user.id, "moderator-delete-user", 3, 3600);
+    const body = await readJsonBody(request);
     const targetUserId = body?.userId;
     if (typeof targetUserId !== "string" || !UUID_PATTERN.test(targetUserId)) {
       return jsonResponse(request, { error: "Select a valid member account." }, 400);
@@ -39,19 +44,14 @@ Deno.serve(async (request) => {
       return jsonResponse(request, { error: "Moderator accounts cannot be removed from this screen." }, 403);
     }
 
+    await writeModeratorAudit(admin, user.id, targetUserId, "moderator-delete-user");
     await deleteUserAccount(admin, targetUserId);
     return jsonResponse(request, { deleted: true });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "";
-    const status = message === "Unauthorized" ? 401 : message === "Forbidden" ? 403 : 500;
-    return jsonResponse(
+    return requestErrorResponse(
       request,
-      {
-        error: status === 401 || status === 403
-          ? message
-          : "Member account could not be removed. Check the function logs or try again.",
-      },
-      status,
+      error,
+      "Member account could not be removed. Check the function logs or try again.",
     );
   }
 });

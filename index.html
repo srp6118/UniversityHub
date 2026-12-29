@@ -853,6 +853,28 @@
             <button class="button button-dark" id="sector-preference-save" type="button">Save sector preferences</button>
           </section>
           <section class="detail-panel profile-panel">
+            <div class="detail-panel-heading"><div><p class="eyebrow">Moderator protection</p><h2>Multi-factor authentication</h2></div></div>
+            <p class="page-description profile-panel-description">Use an authenticator app for a second sign-in factor. Existing moderators are not forced to enroll; once enrolled, sensitive moderator actions require a verified code. Supabase may sign out your other active sessions when enrollment is verified.</p>
+            <p class="account-settings-message" id="mfa-status" role="status" aria-live="polite"></p>
+            <button class="button button-outline" id="mfa-enroll" type="button" hidden>Set up an authenticator app</button>
+            <div class="mfa-enrollment-setup" id="mfa-enrollment-setup" hidden>
+              <img id="mfa-qr-code" alt="Authenticator enrollment QR code" />
+              <p>Scan this code, or enter the setup key manually: <code id="mfa-enrollment-secret"></code></p>
+              <form id="mfa-enrollment-form">
+                <label class="auth-field" for="mfa-enrollment-code"><span>Current authenticator code</span><input id="mfa-enrollment-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8" required /></label>
+                <button class="button button-dark" id="mfa-enrollment-submit" type="submit">Verify and enable</button>
+                <button class="button button-outline" id="mfa-enrollment-cancel" type="button">Cancel setup</button>
+              </form>
+            </div>
+            <form id="mfa-verify-form" hidden>
+              <label class="auth-field" for="mfa-verify-code"><span>Verify this session for moderator actions</span><input id="mfa-verify-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8" required /></label>
+              <button class="button button-dark" id="mfa-verify-button" type="submit">Verify this session</button>
+            </form>
+            <button class="button button-outline" id="mfa-remove" type="button" hidden>Remove authenticator</button>
+            <p class="account-settings-message" id="mfa-message" role="status" aria-live="polite"></p>
+            <p class="setup-note">Save the setup key in a trusted password manager. University Hub does not provide backup codes; if you lose every device, ask the site operator to verify your identity and recover the factor.</p>
+          </section>
+          <section class="detail-panel profile-panel">
             <div class="detail-panel-heading"><div><p class="eyebrow">Account security</p><h2>Change your password</h2></div></div>
             <p class="page-description profile-panel-description">We’ll email a one-time verification code to your account. Enter that code here with your new password.</p>
             <form id="password-change-form">

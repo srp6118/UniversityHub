@@ -1,11 +1,13 @@
 import {
   createAdminClient,
   createOAuthState,
-  corsHeaders,
+  enforceRateLimit,
   getEnv,
   jsonResponse,
   normalizeCanvasUrl,
   preflightResponse,
+  readJsonBody,
+  requestErrorResponse,
   requireUser,
 } from "../_shared/oauth.ts";
 
@@ -23,9 +25,11 @@ Deno.serve(async (request) => {
 
   try {
     const user = await requireUser(request);
-    const body = await request.json();
-    const provider = body?.provider;
-    if (!["google", "microsoft", "canvas"].includes(provider)) {
+    const admin = createAdminClient();
+    await enforceRateLimit(admin, user.id, "oauth-start", 10, 60);
+    const body = await readJsonBody(request, 4096);
+    const provider = body.provider;
+    if (provider !== "google" && provider !== "microsoft" && provider !== "canvas") {
       return jsonResponse(request, { error: "Choose Google, Microsoft, or Canvas." }, 400);
     }
 
@@ -46,7 +50,6 @@ Deno.serve(async (request) => {
     }
     const callbackUrl = new URL("/functions/v1/oauth-callback", getEnv("SUPABASE_URL")).toString();
     const state = createOAuthState();
-    const admin = createAdminClient();
     const { error: insertError } = await admin.from("oauth_states").insert({
       state,
       user_id: user.id,
@@ -98,6 +101,15 @@ Deno.serve(async (request) => {
     return jsonResponse(request, { authorizationUrl: authorizationUrl.toString() });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
+    if (
+      message === "Unauthorized" ||
+      message === "RATE_LIMITED" ||
+      message === "REQUEST_TOO_LARGE" ||
+      message === "INVALID_JSON" ||
+      message === "INVALID_CONTENT_TYPE"
+    ) {
+      return requestErrorResponse(request, error, "Secure provider sign-in is not configured for this site yet.");
+    }
     const status = message === "Unauthorized"
       ? 401
       : message.startsWith("Enter ") || message.startsWith("Use ") ||
@@ -107,14 +119,6 @@ Deno.serve(async (request) => {
     const errorMessage = message === "Could not prepare secure sign-in."
       ? "OAuth state storage is unavailable. Apply the OAuth migrations and check the oauth-start function logs."
       : message || "Secure provider sign-in is not configured for this site yet.";
-    return new Response(JSON.stringify({
-      error: errorMessage,
-    }), {
-      status,
-      headers: {
-        ...corsHeaders(request),
-        "Content-Type": "application/json",
-      },
-    });
+    return jsonResponse(request, { error: errorMessage }, status);
   }
 });
