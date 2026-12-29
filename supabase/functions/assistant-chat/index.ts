@@ -6,8 +6,11 @@ import {
 } from "../_shared/assistant.ts";
 import {
   createAdminClient,
+  enforceRateLimit,
   jsonResponse,
   preflightResponse,
+  readJsonBody,
+  requestErrorResponse,
   requireUser,
 } from "../_shared/oauth.ts";
 
@@ -49,17 +52,14 @@ Deno.serve(async (request) => {
 
   try {
     const user = await requireUser(request);
-    if (Number(request.headers.get("content-length") ?? 0) > 32_768) {
-      return jsonResponse(request, { error: "Chat request is too large." }, 413);
-    }
-    const body: unknown = await request.json();
-    const values = body && typeof body === "object" ? body as Record<string, unknown> : {};
+    const admin = createAdminClient();
+    await enforceRateLimit(admin, user.id, "assistant-chat", 15, 60);
+    const values = await readJsonBody(request, 32_768);
     const provider = values.provider;
     if (provider !== "openai" && provider !== "anthropic" && provider !== "local") {
       return jsonResponse(request, { error: "Choose OpenAI, Anthropic, or the configured local model." }, 400);
     }
     const messages = parseMessages(values.messages);
-    const admin = createAdminClient();
     const { data: records, error: recordsError } = await admin
       .from("workspace_records")
       .select("provider, title, summary, due_at")
@@ -85,6 +85,15 @@ Deno.serve(async (request) => {
     return jsonResponse(request, { reply, provider });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
+    if (
+      message === "RATE_LIMITED" ||
+      message === "REQUEST_TOO_LARGE" ||
+      message === "INVALID_JSON" ||
+      message === "INVALID_CONTENT_TYPE" ||
+      message === "Unauthorized"
+    ) {
+      return requestErrorResponse(request, error, "The assistant could not respond.");
+    }
     const status = message === "Unauthorized"
       ? 401
       : message.startsWith("Send between ") ||

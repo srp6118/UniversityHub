@@ -1,9 +1,13 @@
 import {
   createPublicClient,
+  enforceRateLimit,
   getEnv,
   jsonResponse,
   preflightResponse,
+  readJsonBody,
+  requestErrorResponse,
   requireModerator,
+  writeModeratorAudit,
 } from "../_shared/oauth.ts";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -17,7 +21,8 @@ Deno.serve(async (request) => {
 
   try {
     const { user, admin } = await requireModerator(request);
-    const body = await request.json();
+    await enforceRateLimit(admin, user.id, "moderator-password-reset", 5, 3600);
+    const body = await readJsonBody(request);
     const targetUserId = body?.userId;
     if (typeof targetUserId !== "string" || !UUID_PATTERN.test(targetUserId)) {
       return jsonResponse(request, { error: "Select a valid member account." }, 400);
@@ -46,21 +51,16 @@ Deno.serve(async (request) => {
     }
 
     const redirectTo = new URL("/?auth=recovery", getEnv("APP_URL")).toString();
+    await writeModeratorAudit(admin, user.id, targetUserId, "moderator-password-reset");
     const { error } = await createPublicClient().auth.resetPasswordForEmail(data.user.email, { redirectTo });
     if (error) throw new Error("Supabase could not send the password reset email.");
 
     return jsonResponse(request, { sent: true });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "";
-    const status = message === "Unauthorized" ? 401 : message === "Forbidden" ? 403 : 500;
-    return jsonResponse(
+    return requestErrorResponse(
       request,
-      {
-        error: status === 401 || status === 403
-          ? message
-          : "Could not send the password reset email. Check the email setup and try again.",
-      },
-      status,
+      error,
+      "Could not send the password reset email. Check the email setup and try again.",
     );
   }
 });

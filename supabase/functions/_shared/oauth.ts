@@ -44,22 +44,129 @@ export function corsHeaders(request: Request): HeadersInit {
   }
   const allowedOrigins = [
     configuredOrigin,
+    "https://universityhub.org.uk",
+    "https://www.universityhub.org.uk",
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "http://localhost:4173",
     "http://127.0.0.1:4173",
   ].filter((value): value is string => Boolean(value));
   const requestedOrigin = request.headers.get("origin");
-  const allowedOrigin = requestedOrigin && allowedOrigins.includes(requestedOrigin)
-    ? requestedOrigin
-    : configuredOrigin ?? "http://localhost:5173";
-
-  return {
-    "Access-Control-Allow-Origin": allowedOrigin,
+  const headers = new Headers({
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
+  });
+  if (requestedOrigin && allowedOrigins.includes(requestedOrigin)) {
+    headers.set("Access-Control-Allow-Origin", requestedOrigin);
+  }
+  return headers;
+}
+
+export async function readJsonBody(
+  request: Request,
+  maxBytes = 16 * 1024,
+): Promise<Record<string, unknown>> {
+  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") ?? "")) {
+    throw new Error("INVALID_CONTENT_TYPE");
+  }
+  const declaredLength = Number(request.headers.get("content-length"));
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    throw new Error("REQUEST_TOO_LARGE");
+  }
+
+  const reader = request.body?.getReader();
+  if (!reader) throw new Error("INVALID_JSON");
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        throw new Error("REQUEST_TOO_LARGE");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  let parsed: unknown;
+  try {
+    const body = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      body.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    parsed = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(body));
+  } catch {
+    throw new Error("INVALID_JSON");
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("INVALID_JSON");
+  }
+  return parsed as Record<string, unknown>;
+}
+
+export async function enforceRateLimit(
+  admin: ReturnType<typeof createAdminClient>,
+  userId: string,
+  action: string,
+  limit: number,
+  windowSeconds: number,
+): Promise<void> {
+  const { data, error } = await admin.rpc("consume_security_rate_limit", {
+    p_user_id: userId,
+    p_action: action,
+    p_limit: limit,
+    p_window_seconds: windowSeconds,
+  });
+  if (error) throw new Error("Could not verify the request limit.");
+  if (data !== true) throw new Error("RATE_LIMITED");
+}
+
+export async function writeModeratorAudit(
+  admin: ReturnType<typeof createAdminClient>,
+  actorUserId: string,
+  targetUserId: string | null,
+  action: string,
+): Promise<void> {
+  const { error } = await admin.from("security_audit_events").insert({
+    actor_user_id: actorUserId,
+    target_user_id: targetUserId,
+    action,
+  });
+  if (error) throw new Error("Could not record the moderator action.");
+}
+
+export function requestErrorResponse(
+  request: Request,
+  error: unknown,
+  fallbackMessage: string,
+): Response {
+  const message = error instanceof Error ? error.message : "";
+  const publicErrors: Record<string, { status: number; message: string }> = {
+    Unauthorized: { status: 401, message: "Unauthorized" },
+    Forbidden: { status: 403, message: "Forbidden" },
+    MFA_REQUIRED: {
+      status: 403,
+      message: "Complete multi-factor verification in Profile & settings, then retry.",
+    },
+    INVALID_CONTENT_TYPE: { status: 415, message: "Send a JSON request." },
+    INVALID_JSON: { status: 400, message: "Request body must be a JSON object." },
+    REQUEST_TOO_LARGE: { status: 413, message: "Request body is too large." },
+    RATE_LIMITED: { status: 429, message: "Too many requests. Please try again later." },
   };
+  const knownError = publicErrors[message];
+  return jsonResponse(
+    request,
+    { error: knownError?.message ?? fallbackMessage },
+    knownError?.status ?? 500,
+  );
 }
 
 export function jsonResponse(request: Request, body: unknown, status = 200): Response {
@@ -96,7 +203,20 @@ export async function requireModerator(request: Request) {
     .maybeSingle();
   if (error) throw new Error("Could not verify moderator access.");
   if (!data) throw new Error("Forbidden");
+  await requireMfaIfEnrolled(request);
   return { user, admin };
+}
+
+export async function requireMfaIfEnrolled(request: Request): Promise<void> {
+  const authorization = request.headers.get("authorization") ?? "";
+  const token = authorization.match(/^Bearer\s+(.+)$/i)?.[1];
+  if (!token) throw new Error("Unauthorized");
+  const { data: assurance, error: assuranceError } = await createPublicClient()
+    .auth.mfa.getAuthenticatorAssuranceLevel(token);
+  if (assuranceError) throw new Error("Could not verify multi-factor assurance.");
+  if (assurance.nextLevel === "aal2" && assurance.currentLevel !== "aal2") {
+    throw new Error("MFA_REQUIRED");
+  }
 }
 
 export function normalizeCanvasUrl(input: unknown): string {

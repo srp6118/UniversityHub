@@ -1,8 +1,11 @@
 import {
   createAdminClient,
+  enforceRateLimit,
   getEnv,
   jsonResponse,
   preflightResponse,
+  readJsonBody,
+  requestErrorResponse,
   requireUser,
 } from "../_shared/oauth.ts";
 
@@ -102,11 +105,9 @@ Deno.serve(async (request) => {
 
   try {
     const user = await requireUser(request);
-    if (Number(request.headers.get("content-length") ?? 0) > 4096) {
-      return jsonResponse(request, { error: "Request is too large." }, 413);
-    }
-    const body: unknown = await request.json();
-    const values = body && typeof body === "object" ? body as Record<string, unknown> : {};
+    const admin = createAdminClient();
+    await enforceRateLimit(admin, user.id, "budget-reminder", 10, 86400);
+    const values = await readJsonBody(request, 4096);
     if (values.periodType !== "weekly" && values.periodType !== "monthly") {
       return jsonResponse(request, { error: "Choose a weekly or monthly budget period." }, 400);
     }
@@ -116,7 +117,6 @@ Deno.serve(async (request) => {
     }
     const periodStart = values.periodStart;
     const periodEnd = getPeriodEnd(periodType, periodStart);
-    const admin = createAdminClient();
     const [budgetResult, preferencesResult] = await Promise.all([
       admin.from("budget_periods")
         .select("limit_cents")
@@ -212,7 +212,15 @@ Deno.serve(async (request) => {
     return jsonResponse(request, { sent });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    if (message === "Unauthorized") return jsonResponse(request, { error: message }, 401);
+    if (
+      message === "Unauthorized" ||
+      message === "RATE_LIMITED" ||
+      message === "REQUEST_TOO_LARGE" ||
+      message === "INVALID_JSON" ||
+      message === "INVALID_CONTENT_TYPE"
+    ) {
+      return requestErrorResponse(request, error, "Could not send budget email reminders.");
+    }
     return jsonResponse(request, {
       error: message || "Could not send budget email reminders.",
     }, 500);

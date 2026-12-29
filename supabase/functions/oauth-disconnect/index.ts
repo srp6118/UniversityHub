@@ -1,7 +1,10 @@
 import {
   createAdminClient,
+  enforceRateLimit,
   jsonResponse,
   preflightResponse,
+  readJsonBody,
+  requestErrorResponse,
   requireUser,
 } from "../_shared/oauth.ts";
 
@@ -14,13 +17,14 @@ Deno.serve(async (request) => {
 
   try {
     const user = await requireUser(request);
-    const body = await request.json();
-    const provider = body?.provider;
-    if (!["google", "microsoft", "canvas"].includes(provider)) {
+    const admin = createAdminClient();
+    await enforceRateLimit(admin, user.id, "oauth-disconnect", 10, 60);
+    const body = await readJsonBody(request, 4096);
+    const provider = body.provider;
+    if (provider !== "google" && provider !== "microsoft" && provider !== "canvas") {
       return jsonResponse(request, { error: "Choose Google, Microsoft, or Canvas." }, 400);
     }
 
-    const admin = createAdminClient();
     const { error } = await admin.rpc("disconnect_oauth_provider", {
       p_user_id: user.id,
       p_provider: provider,
@@ -29,6 +33,15 @@ Deno.serve(async (request) => {
     return jsonResponse(request, { disconnected: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
+    if (
+      message === "Unauthorized" ||
+      message === "RATE_LIMITED" ||
+      message === "REQUEST_TOO_LARGE" ||
+      message === "INVALID_JSON" ||
+      message === "INVALID_CONTENT_TYPE"
+    ) {
+      return requestErrorResponse(request, error, "Could not disconnect this provider.");
+    }
     return jsonResponse(
       request,
       { error: message === "Unauthorized" ? message : "Could not disconnect this provider." },

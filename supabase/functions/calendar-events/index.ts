@@ -2,10 +2,13 @@ import {
   createAdminClient,
   decryptTokenPayload,
   encryptTokenPayload,
+  enforceRateLimit,
   getEnv,
   jsonResponse,
   normalizeCanvasUrl,
   preflightResponse,
+  readJsonBody,
+  requestErrorResponse,
   requireUser,
 } from "../_shared/oauth.ts";
 
@@ -420,8 +423,9 @@ Deno.serve(async (request) => {
 
   try {
     const user = await requireUser(request);
-    const { startAt, endAt } = parseRange(await request.json());
     const admin = createAdminClient();
+    await enforceRateLimit(admin, user.id, "calendar-sync", 20, 60);
+    const { startAt, endAt } = parseRange(await readJsonBody(request, 4096));
     const { data: tokens, error: tokenError } = await admin
       .from("oauth_tokens")
       .select("user_id, provider, encrypted_payload, expires_at")
@@ -485,11 +489,18 @@ Deno.serve(async (request) => {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Calendar sync failed.";
-    const status = message === "Unauthorized"
-      ? 401
-      : message.includes("date range") || message.startsWith("Choose a valid calendar range")
-        ? 400
-        : 503;
+    if (
+      message === "Unauthorized" ||
+      message === "RATE_LIMITED" ||
+      message === "REQUEST_TOO_LARGE" ||
+      message === "INVALID_JSON" ||
+      message === "INVALID_CONTENT_TYPE"
+    ) {
+      return requestErrorResponse(request, error, "Calendar sync failed.");
+    }
+    const status = message.includes("date range") || message.startsWith("Choose a valid calendar range")
+      ? 400
+      : 503;
     return jsonResponse(request, { error: message }, status);
   }
 });

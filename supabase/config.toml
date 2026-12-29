@@ -1,5 +1,9 @@
 project_id = "palmtswiqmajkjfskymi"
 
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
 [functions.oauth-start]
 verify_jwt = true
 

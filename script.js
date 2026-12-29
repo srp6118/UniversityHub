@@ -3,6 +3,7 @@ import { initializeBudget } from "./src/budget.js";
 import { initializeLectureNotes } from "./src/lecture-notes.js";
 import { initializeCalendar } from "./src/calendar.js";
 import { initializeStudentProfile } from "./src/student-profile.js";
+import { initializeMfaSecurity } from "./src/mfa-security.js";
 
 const authScreen = document.querySelector("#auth-screen");
 const workspaceShell = document.querySelector("#workspace-shell");
@@ -210,6 +211,7 @@ const studentProfile = initializeStudentProfile({
   supabase,
   getCurrentUserId: () => currentUserId,
 });
+const mfaSecurity = initializeMfaSecurity({ supabase });
 
 function resetPrivateWorkspace() {
   budget.reset();
@@ -369,6 +371,7 @@ function showSignedOut(message = "") {
   dashboardSources = [];
   pendingDashboardSources = [];
   resetAssistantState("Sign in to connect an AI provider.");
+  mfaSecurity.reset();
   searchInput.value = "";
   searchSubmit.disabled = false;
   searchConversation.replaceChildren();
@@ -400,6 +403,7 @@ async function showSignedIn(user) {
     resetAssistantState("Loading your AI provider settings…");
   }
   currentUserId = user.id;
+  mfaSecurity.setUser(user.id);
   currentUserEmail = user.email || "";
   if (isNewSession) startPresenceTracking(user.id);
   currentUserName = user.user_metadata?.full_name?.trim() || user.email?.split("@")[0] || "there";
@@ -1418,6 +1422,14 @@ function renderModeratorMembers() {
   }
 }
 
+async function getFunctionErrorMessage(error) {
+  if (error?.context instanceof Response) {
+    const body = await error.context.clone().json().catch(() => null);
+    if (typeof body?.error === "string") return body.error;
+  }
+  return error?.message || "";
+}
+
 async function loadModeratorActivity() {
   if (!isModerator || !currentUserId || moderatorActivityRefresh.disabled) return;
   const requestedByUserId = currentUserId;
@@ -1441,8 +1453,9 @@ async function loadModeratorActivity() {
     moderatorActivityMessage.textContent = "Member activity is refreshed on demand and while people use the app.";
     renderModeratorMembers();
   } catch (error) {
+    const detail = await getFunctionErrorMessage(error);
     moderatorActivityMessage.textContent =
-      `Couldn't load member activity: ${error.message || "Check the moderator function deployment."}`;
+      `Couldn't load member activity: ${detail || "Check the moderator function deployment."}`;
   } finally {
     moderatorActivityRefresh.disabled = false;
   }
@@ -1465,8 +1478,9 @@ async function removeMember(user, button) {
     moderatorActivityMessage.textContent = `${user.email || "The member"} and their account data were removed.`;
     await loadPrivateWorkspaceData(currentUserId);
   } catch (error) {
+    const detail = await getFunctionErrorMessage(error);
     moderatorActivityMessage.textContent =
-      `Couldn't remove this account: ${error.message || "Check the moderator function deployment."}`;
+      `Couldn't remove this account: ${detail || "Check the moderator function deployment."}`;
     button.disabled = false;
   }
 }
@@ -1484,8 +1498,9 @@ async function sendMemberPasswordReset(user, button) {
     if (error) throw error;
     moderatorActivityMessage.textContent = `Password reset email sent to ${user.email}.`;
   } catch (error) {
+    const detail = await getFunctionErrorMessage(error);
     moderatorActivityMessage.textContent =
-      `Couldn't send a password reset email: ${error.message || "Check the function deployment and email setup."}`;
+      `Couldn't send a password reset email: ${detail || "Check the function deployment and email setup."}`;
   } finally {
     button.disabled = false;
   }
@@ -2024,7 +2039,8 @@ deleteAccountForm.addEventListener("submit", async (event) => {
       setAuthMessage("Your account was deleted, but this browser could not clear its saved sign-in. Please reload the page.", "error");
     }
   } catch (error) {
-    deleteAccountMessage.textContent = error.message || "Couldn't delete your account. Please try again.";
+    deleteAccountMessage.textContent =
+      await getFunctionErrorMessage(error) || "Couldn't delete your account. Please try again.";
   } finally {
     deleteAccountSubmit.disabled = false;
   }

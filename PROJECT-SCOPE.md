@@ -11,6 +11,8 @@ The frontend uses Vite, HTML, CSS and JavaScript. Entry points are index.html, s
 - Preserve sign-in, confirmation, recovery, profile settings and account deletion.
 - Preserve private budgeting, calendar planning, lecture notes, student profile, moderation and connected-service workflows.
 - Keep user data owner-scoped and verify permissions server-side. Keep credentials out of client code and Git.
+- Require server-verified MFA for sensitive actions by enrolled moderators; retain a non-lockout rollout for existing accounts.
+- Apply bounded request parsing, server-side abuse limits, private audit logging, and browser security headers without changing production automatically.
 - Maintain responsive layouts and accessible controls. Check affected flows with appropriate test accounts.
 
 ## Boundaries

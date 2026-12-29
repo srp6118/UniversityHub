@@ -8,7 +8,9 @@ University Hub is a private student workspace for planning, budgeting, lecture n
 - The website entry points are `index.html`, `script.js` and `styles.css`. Focused modules live in `src/`, backend functions and migrations in `supabase/`, and planning documents in `docs/`.
 - See [Development workflow](DEVELOPMENT-WORKFLOW.md) for branches, pull requests, deployment and recovery. Copilot guidance lives in `.github/copilot-instructions.md`.
 - Vercel deploys the production branch through its project integration. Supabase migrations, Edge Functions and secrets require separate deployment and configuration. Review the setup below before deploying.
+- See [Security and privacy](SECURITY.md) for controls, operator release gates and privacy/recovery guidance; [Security assessment](SECURITY-ASSESSMENT.md) records evidence and outstanding risks.
 
+Run `npm run test:security` for the header checks and the isolated Supabase security suite. The database/Edge Function tests require a local Supabase stack and explicit `SUPABASE_SECURITY_TESTS=1`; they skip otherwise and reject non-loopback URLs. Never point them at production.
 
 The dashboard uses Supabase Auth for accounts and Supabase Postgres/Storage for private user data.
 

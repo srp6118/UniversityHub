@@ -1,7 +1,11 @@
 import {
+  enforceRateLimit,
   jsonResponse,
   preflightResponse,
+  readJsonBody,
+  requestErrorResponse,
   requireModerator,
+  writeModeratorAudit,
 } from "../_shared/oauth.ts";
 
 const PAGE_SIZE = 100;
@@ -17,12 +21,14 @@ Deno.serve(async (request) => {
   }
 
   try {
-    const { admin } = await requireModerator(request);
-    const body = await request.json();
+    const { user, admin } = await requireModerator(request);
+    await enforceRateLimit(admin, user.id, "moderator-activity", 20, 60);
+    const body = await readJsonBody(request);
     const requestedPage = Number(body?.page ?? 1);
     if (!Number.isInteger(requestedPage) || requestedPage < 1) {
       return jsonResponse(request, { error: "Select a valid member page." }, 400);
     }
+    await writeModeratorAudit(admin, user.id, null, "moderator-activity-read");
     const accounts = [];
     for (let page = 1; ; page += 1) {
       const { data, error } = await admin.auth.admin.listUsers({ page, perPage: PAGE_SIZE });
@@ -85,16 +91,10 @@ Deno.serve(async (request) => {
       users,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "";
-    const status = message === "Unauthorized" ? 401 : message === "Forbidden" ? 403 : 500;
-    return jsonResponse(
+    return requestErrorResponse(
       request,
-      {
-        error: status === 401 || status === 403
-          ? message
-          : "Could not load moderator activity. Check that the latest migrations and Edge Functions are deployed.",
-      },
-      status,
+      error,
+      "Could not load moderator activity. Check that the latest migrations and Edge Functions are deployed.",
     );
   }
 });
