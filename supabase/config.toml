@@ -43,3 +43,10 @@ verify_jwt = true
 
 [functions.transcribe-lecture]
 verify_jwt = true
+
+# These endpoints verify moderator sessions or a separate scheduler secret in the handler.
+[functions.opportunity-manager]
+verify_jwt = false
+
+[functions.opportunity-unsubscribe]
+verify_jwt = false

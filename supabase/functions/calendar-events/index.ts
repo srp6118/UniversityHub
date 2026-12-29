@@ -9,7 +9,7 @@ import {
   requireUser,
 } from "../_shared/oauth.ts";
 
-type ProviderName = "google" | "microsoft" | "canvas";
+type ProviderName = "google" | "microsoft" | "canvas" | "universityhub";
 type StoredToken = {
   user_id: string;
   provider: ProviderName;
@@ -436,6 +436,7 @@ Deno.serve(async (request) => {
       google: { connected: tokenByProvider.has("google") },
       microsoft: { connected: tokenByProvider.has("microsoft") },
       canvas: { connected: tokenByProvider.has("canvas") },
+      universityhub: { connected: true },
     };
     const events: CalendarEvent[] = [];
     const results = await Promise.all((["google", "microsoft", "canvas"] as const).map(async (provider) => {
@@ -468,6 +469,64 @@ Deno.serve(async (request) => {
     }));
     for (const providerEvents of results) {
       if (providerEvents) events.push(...providerEvents);
+    }
+
+    const { data: opportunityRecords, error: opportunityRecordsError } = await admin
+      .from("opportunity_user_records")
+      .select("opportunity_id, next_action_at, calendar_reminder_enabled")
+      .eq("user_id", user.id)
+      .or("calendar_reminder_enabled.eq.true,next_action_at.not.is.null")
+      .limit(EVENT_LIMIT + 1);
+    if (opportunityRecordsError) throw new Error("Could not load your private opportunity calendar reminders.");
+    const recordRows = opportunityRecords ?? [];
+    if (recordRows.length > EVENT_LIMIT) {
+      throw new Error("Too many private opportunity reminders to sync safely for the selected range.");
+    }
+    const opportunityIds = recordRows.map((record) => record.opportunity_id);
+    if (opportunityIds.length) {
+      const { data: opportunities, error: opportunitiesError } = await admin
+        .from("opportunities")
+        .select("id, employer_name, title, application_deadline, official_url")
+        .in("id", opportunityIds);
+      if (opportunitiesError) throw new Error("Could not load your private opportunity deadlines.");
+      const opportunityById = new Map((opportunities ?? []).map((opportunity) => [opportunity.id, opportunity]));
+      for (const record of recordRows) {
+        const opportunity = opportunityById.get(record.opportunity_id);
+        if (!opportunity) continue;
+        const officialUrl = secureLink(opportunity.official_url);
+        const deadlineInRange = typeof opportunity.application_deadline === "string" &&
+          opportunity.application_deadline >= startAt.slice(0, 10) &&
+          opportunity.application_deadline < endAt.slice(0, 10);
+        const actionInRange = typeof record.next_action_at === "string" &&
+          record.next_action_at >= startAt.slice(0, 10) &&
+          record.next_action_at < endAt.slice(0, 10);
+        if (record.calendar_reminder_enabled && deadlineInRange) {
+          events.push({
+            id: `universityhub:opportunity-deadline:${opportunity.id}`,
+            provider: "universityhub",
+            sourceLabel: "University Hub · Work Experience",
+            title: `Application deadline: ${opportunity.employer_name} · ${opportunity.title}`.slice(0, 240),
+            startAt: opportunity.application_deadline,
+            endAt: opportunity.application_deadline,
+            allDay: true,
+            kind: "deadline",
+            ...(officialUrl ? { url: officialUrl } : {}),
+          });
+        }
+        if (actionInRange) {
+          events.push({
+            id: `universityhub:opportunity-action:${opportunity.id}`,
+            provider: "universityhub",
+            sourceLabel: "University Hub · Application tracker",
+            title: `Application action: ${opportunity.employer_name} · ${opportunity.title}`.slice(0, 240),
+            startAt: record.next_action_at,
+            endAt: record.next_action_at,
+            allDay: true,
+            kind: "event",
+            ...(officialUrl ? { url: officialUrl } : {}),
+          });
+        }
+      }
     }
 
     events.sort((left, right) => new Date(left.startAt).getTime() - new Date(right.startAt).getTime());

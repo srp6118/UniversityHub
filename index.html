@@ -164,6 +164,10 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2-6 4 12 3-9 2 6 1-3h3"/></svg>
             Lecture notes
           </a>
+          <a class="nav-link" href="#work-experience">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="17" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3.5 12h17M10 12v2h4v-2"/></svg>
+            Work Experience
+          </a>
           <a class="nav-link" href="#deadlines">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M8 3.5v4M16 3.5v4M4 10h16M8 14h3M8 17h6"/></svg>
             Deadlines
@@ -774,6 +778,154 @@
             <p class="setup-note" id="ai-provider-feedback" role="status" aria-live="polite"></p>
           </section>
           <p class="setup-note">University-service buttons require institution-approved OAuth apps and deployed OAuth functions. Connecting an AI model uses its API key above and does not sign in to a consumer chat website.</p>
+        </section>
+
+        <section class="view-page detail-page" id="work-experience-page" data-view="work-experience" hidden>
+          <header class="page-header">
+            <div>
+              <p class="eyebrow">Explore verified opportunities</p>
+              <h1>Work Experience<span class="heading-period">.</span></h1>
+              <p class="page-description">Find opportunities published on verified employer job boards, tailor your search, and keep applications organised. Recommendations use only details you chose to add to your private career profile.</p>
+            </div>
+            <p class="opportunity-updated" id="opportunities-updated">Checking verified listings…</p>
+          </header>
+
+          <div class="detail-stats opportunity-stats">
+            <article class="detail-stat"><span>Verified opportunities</span><strong id="opportunity-count">—</strong></article>
+            <article class="detail-stat"><span>Saved</span><strong id="opportunity-saved-count">0</strong></article>
+            <article class="detail-stat"><span>Active applications</span><strong id="opportunity-application-count">0</strong></article>
+            <article class="detail-stat"><span>Upcoming actions</span><strong id="opportunity-upcoming-count">0</strong></article>
+          </div>
+          <p class="opportunity-feedback" id="opportunity-feedback" role="status" aria-live="polite"></p>
+
+          <nav class="opportunity-tabs" aria-label="Work Experience sections">
+            <button type="button" class="is-active" data-opportunity-tab="discover" aria-pressed="true">Discover</button>
+            <button type="button" data-opportunity-tab="recommendations" aria-pressed="false">For you</button>
+            <button type="button" data-opportunity-tab="saved" aria-pressed="false">Saved</button>
+            <button type="button" data-opportunity-tab="applications" aria-pressed="false">Applications</button>
+            <button type="button" data-opportunity-tab="searches" aria-pressed="false">Search preferences</button>
+            <button type="button" data-opportunity-tab="alerts" aria-pressed="false">Email alerts</button>
+          </nav>
+
+          <section class="opportunity-section" id="opportunity-discover-section">
+            <div class="opportunity-discovery-layout">
+              <details class="detail-panel opportunity-filter-panel" open>
+                <summary>Search &amp; filters</summary>
+                <form id="opportunity-filter-form">
+                  <label class="auth-field"><span>Keywords or role</span><input name="search" type="search" maxlength="120" placeholder="e.g. data analyst, research" /></label>
+                  <label class="auth-field"><span>Career interest</span><input name="career_interest" type="text" maxlength="100" placeholder="e.g. finance, climate" /></label>
+                  <label class="auth-field"><span>Opportunity types</span>
+                    <select name="types" multiple size="5" aria-label="Opportunity types">
+                      <option value="spring_week">Spring weeks</option><option value="summer_internship">Summer internships</option><option value="industrial_placement">Industrial placements</option><option value="year_in_industry">Year in industry</option><option value="graduate_scheme">Graduate schemes</option><option value="degree_apprenticeship">Degree apprenticeships</option><option value="apprenticeship">Apprenticeships</option><option value="insight_programme">Insight programmes</option><option value="work_shadowing">Work shadowing</option><option value="part_time">Part-time</option><option value="research_placement">Research placements</option><option value="virtual_work_experience">Virtual work experience</option><option value="volunteering">Career volunteering</option><option value="career_event">Career events</option><option value="internship">Other internships</option>
+                    </select>
+                  </label>
+                  <label class="auth-field"><span>Industry / sector</span><input name="industry" type="text" maxlength="100" placeholder="As listed or classified for the source" /></label>
+                  <label class="auth-field"><span>Locations</span><input name="locations" type="text" maxlength="500" placeholder="One or more cities, separated by commas" /></label>
+                  <fieldset class="opportunity-arrangements"><legend>Work arrangement</legend>
+                    <label><input name="arrangements" type="checkbox" value="remote" /> Remote</label>
+                    <label><input name="arrangements" type="checkbox" value="hybrid" /> Hybrid</label>
+                    <label><input name="arrangements" type="checkbox" value="on_site" /> On-site</label>
+                  </fieldset>
+                  <label class="auth-field"><span>Study year</span><input name="study_year" type="text" maxlength="60" placeholder="e.g. 1 or second year" /></label>
+                  <label class="auth-field"><span>Degree subject</span><input name="degree_subject" type="text" maxlength="120" placeholder="Exact subject where stated" /></label>
+                  <label class="auth-field"><span>Deadline within</span><select name="deadline_days"><option value="">Any deadline</option><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="180">6 months</option></select></label>
+                  <label class="auth-field"><span>Compensation</span><select name="paid"><option value="">Any / unknown</option><option value="paid">Paid</option><option value="unpaid">Unpaid / voluntary</option></select></label>
+                  <label class="auth-field"><span>Minimum published salary · GBP/year</span><input name="minimum_salary" type="number" min="0" max="10000000" step="1000" inputmode="numeric" /></label>
+                  <label class="auth-field"><span>Duration</span><input name="duration" type="text" maxlength="80" placeholder="Only matches published details" /></label>
+                  <label class="auth-field"><span>Employer</span><input name="employer" type="text" maxlength="120" /></label>
+                  <label class="auth-field"><span>Application status</span><select name="application_status"><option value="">Any status</option><option value="saved">Saved</option><option value="planning">Planning to apply</option><option value="started">Application started</option><option value="applied">Applied</option><option value="assessment">Assessment</option><option value="interview">Interview</option><option value="offer">Offer</option><option value="unsuccessful">Unsuccessful</option><option value="withdrawn">Withdrawn</option></select></label>
+                  <label class="auth-field"><span>Sort by</span><select name="sort"><option value="newest">Recently added</option><option value="deadline">Closing soon</option><option value="salary">Published salary</option><option value="uk_first" selected>UK opportunities first</option><option value="for_you">Profile matches</option></select></label>
+                  <label class="auth-field"><span>Maximum travel distance</span><input type="number" disabled placeholder="Unavailable" aria-describedby="travel-distance-note" /></label>
+                  <p class="setup-note" id="travel-distance-note">Travel radius is unavailable until verified listings include coordinates. Location text filters still work.</p>
+                  <div class="opportunity-filter-actions"><button class="button button-dark" type="submit">Apply filters</button><button class="button button-outline" id="opportunity-clear-filters" type="button">Clear</button></div>
+                </form>
+              </details>
+
+              <div class="opportunity-results-column">
+                <div class="opportunity-save-search-row">
+                  <label class="auth-field"><span>Save this search</span><input id="opportunity-search-name" type="text" maxlength="80" placeholder="e.g. Finance spring weeks" /></label>
+                  <button class="button button-outline" id="opportunity-save-search" type="button">Save search</button>
+                </div>
+                <div class="opportunity-list" id="opportunity-list" aria-live="polite"></div>
+                <div class="data-empty" id="opportunity-empty" hidden></div>
+                <div class="opportunity-list-actions"><button class="button button-outline" id="opportunity-load-more" type="button" hidden>Load more</button></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="opportunity-section" id="opportunity-saved-section" hidden>
+            <div class="detail-panel">
+              <div class="detail-panel-heading"><div><p class="eyebrow">Keep your shortlist</p><h2>Saved opportunities</h2></div></div>
+              <div class="opportunity-list" id="opportunity-saved-list"></div>
+              <div class="data-empty" id="opportunity-saved-empty" hidden></div>
+            </div>
+          </section>
+
+          <section class="opportunity-section" id="opportunity-applications-section" hidden>
+            <div class="detail-panel">
+              <div class="detail-panel-heading"><div><p class="eyebrow">Your private progress</p><h2>Application tracker</h2></div></div>
+              <div class="opportunity-list" id="opportunity-application-list"></div>
+              <div class="data-empty" id="opportunity-application-empty" hidden></div>
+            </div>
+          </section>
+
+          <section class="opportunity-section" id="opportunity-searches-section" hidden>
+            <div class="detail-panel">
+              <div class="detail-panel-heading"><div><p class="eyebrow">Reusable filters</p><h2>Search preferences</h2></div></div>
+              <p class="page-description">Saved searches are private to your account. Choose one to restore its filters or use it for email alerts.</p>
+              <div class="opportunity-saved-search-list" id="opportunity-saved-search-list"></div>
+              <div class="data-empty" id="opportunity-searches-empty" hidden></div>
+            </div>
+          </section>
+
+          <section class="opportunity-section" id="opportunity-alerts-section" hidden>
+            <div class="detail-panel">
+              <div class="detail-panel-heading"><div><p class="eyebrow">Opt-in updates</p><h2>Email alerts</h2></div></div>
+              <p class="page-description">Alerts use a saved search and are off until you opt in. Frequency, delivery time, and time zone apply to that search. Hourly is optional and subject to per-account and site-wide daily sending limits.</p>
+              <p class="setup-note">Emails require a verified sender and server-side Resend configuration. Alerts are not sent until the site administrator completes that setup.</p>
+              <form id="opportunity-alert-form" class="opportunity-alert-form">
+                <label class="auth-field"><span>Saved search</span><select name="saved_search_id" id="opportunity-alert-search" required></select></label>
+                <label class="auth-field"><span>Frequency</span><select name="frequency"><option value="off">Off</option><option value="hourly">Hourly</option><option value="daily">Daily</option><option value="every_2_days">Every 2 days</option><option value="every_3_days">Every 3 days</option><option value="weekly">Weekly</option><option value="every_2_weeks">Every 2 weeks</option><option value="monthly">Monthly</option></select></label>
+                <label class="auth-field"><span>Preferred delivery time</span><input name="delivery_time" type="time" value="09:00" /></label>
+                <label class="auth-field"><span>Time zone</span><select name="timezone"><option value="Europe/London">Europe/London</option><option value="Europe/Dublin">Europe/Dublin</option><option value="Europe/Paris">Europe/Paris</option><option value="UTC">UTC</option><option value="America/New_York">America/New_York</option><option value="America/Los_Angeles">America/Los_Angeles</option><option value="Asia/Kolkata">Asia/Kolkata</option><option value="Australia/Sydney">Australia/Sydney</option></select></label>
+                <label class="opportunity-check-option"><input name="new_opportunities_only" type="checkbox" checked /> Send only newly listed opportunities</label>
+                <label class="opportunity-check-option"><input name="deadline_reminders" type="checkbox" /> Include reminders for listed deadlines within 3 days</label>
+                <p class="account-settings-message" id="opportunity-alert-message" role="status" aria-live="polite"></p>
+                <button class="button button-dark" type="submit">Save email preferences</button>
+              </form>
+              <p class="setup-note" id="opportunity-alert-last-sent"></p>
+            </div>
+          </section>
+
+          <section class="detail-panel opportunity-admin-panel" id="opportunity-admin-panel" hidden>
+            <div class="detail-panel-heading"><div><p class="eyebrow">Moderator tools</p><h2>Opportunity sources &amp; listing review</h2></div><button class="button button-outline" id="opportunity-admin-refresh" type="button">Refresh health</button></div>
+            <div class="detail-stats opportunity-admin-stats"><article class="detail-stat"><span>Enabled sources</span><strong id="opportunity-admin-source-count">0</strong></article><article class="detail-stat"><span>Open opportunities</span><strong id="opportunity-admin-open-count">0</strong></article><article class="detail-stat"><span>Emails sent · 30 days</span><strong id="opportunity-admin-email-sent">0</strong></article><article class="detail-stat"><span>Email failures · 30 days</span><strong id="opportunity-admin-email-failed">0</strong></article></div>
+            <section class="opportunity-mfa" id="opportunity-mfa-panel">
+              <h3>Moderator multi-factor authentication</h3>
+              <p id="opportunity-mfa-status">Checking your verification status…</p>
+              <button class="button button-outline" id="opportunity-mfa-enroll" type="button" hidden>Set up authenticator</button>
+              <div id="opportunity-mfa-enrollment" hidden>
+                <p>Add this one-time secret to an authenticator app, then enter its current six-digit code.</p>
+                <code id="opportunity-mfa-secret"></code>
+                <button class="button button-outline" id="opportunity-mfa-cancel" type="button">Cancel enrolment</button>
+              </div>
+              <label class="auth-field"><span>Authenticator code</span><input id="opportunity-mfa-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" /></label>
+              <button class="button button-dark" id="opportunity-mfa-verify" type="button">Verify code</button>
+              <p class="account-settings-message" id="opportunity-mfa-message" role="status" aria-live="polite"></p>
+            </section>
+            <form id="opportunity-source-form" class="opportunity-source-form">
+              <h3>Add a public employer job board</h3>
+              <label class="auth-field"><span>Employer name</span><input name="employer_name" maxlength="120" required /></label>
+              <label class="auth-field"><span>Official Greenhouse, Lever, or Ashby board URL</span><input name="board_url" type="url" maxlength="500" placeholder="https://jobs.lever.co/employer" required /></label>
+              <label class="auth-field"><span>Industry / sector classification</span><input name="industry" maxlength="100" placeholder="Optional moderator classification" /></label>
+              <p class="setup-note">Only the public board identifier is used. The worker calls fixed, documented provider APIs; arbitrary URLs are never fetched. New sources are refreshed immediately and every six hours.</p>
+              <p class="account-settings-message" id="opportunity-source-message" role="status" aria-live="polite"></p>
+              <button class="button button-dark" type="submit">Add and verify source</button>
+            </form>
+            <div class="opportunity-admin-source-list" id="opportunity-admin-source-list"></div>
+            <section class="opportunity-questionable-section"><h3>Questionable listings</h3><div id="opportunity-questionable-list"></div></section>
+            <p class="setup-note" id="opportunity-admin-message" role="status" aria-live="polite"></p>
+          </section>
         </section>
 
         <section class="view-page detail-page" id="profile-page" data-view="profile" hidden>
