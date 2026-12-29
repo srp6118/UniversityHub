@@ -19,3 +19,13 @@ For a full historical checkout, use `git switch --detach COMMIT` in a clean clon
 ## Backups and AI work
 
 Keep private backups outside Git, including uncommitted files and environment configuration. Use the workspace backup script when available. Review Copilot changes before committing and request one bounded task per branch. Keep experiments away from main until reviewed and verified.
+
+## Worktrees
+
+Use the existing development/universityhub checkout for the active session. For independent simultaneous work, create a descriptive sibling worktree from develop, for example `git worktree add -b feature/calendar-review ../calendar-review origin/develop`. Install dependencies inside that worktree with `npm ci`. Record its purpose and branch in the handover.
+
+Inspect with `git worktree list` and `git -C ../calendar-review status`. Commit or safely preserve all work before removing a finished worktree with `git worktree remove ../calendar-review`. Never force removal. Keep its branch until its work is merged or otherwise preserved. One branch cannot normally be checked out in two worktrees at once.
+
+## Session continuity
+
+Read the four shared project files before editing. Update the plan when priorities change, add only major milestones to history, and replace the handover at the end of each session. Use UTC timestamps.
