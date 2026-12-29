@@ -4,7 +4,7 @@ University Hub is a private student workspace for planning, budgeting, lecture n
 
 ## Development guide
 
-- Run `npm ci` then `npm run dev` for local development. Run `npm run build` for a production build and `npm run preview` to preview it.
+- Run `npm ci` then `npm run dev` for local development. Run `npm test`, `npm run build` and `git diff --check` before review; use `npm run preview` for a production-build preview.
 - The website entry points are `index.html`, `script.js` and `styles.css`. Focused modules live in `src/`, backend functions and migrations in `supabase/`, and planning documents in `docs/`.
 - See [Development workflow](DEVELOPMENT-WORKFLOW.md) for branches, pull requests, deployment and recovery. Copilot guidance lives in `.github/copilot-instructions.md`.
 - Vercel deploys the production branch through its project integration. Supabase migrations, Edge Functions and secrets require separate deployment and configuration. Review the setup below before deploying.
@@ -18,7 +18,7 @@ The dashboard uses Supabase Auth for accounts and Supabase Postgres/Storage for 
 2. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from the project's API settings. These are browser-safe public values; never use the `service_role` key here.
 3. Apply every file in `supabase/migrations/` in filename order using the Supabase CLI (`supabase db push`) or the SQL editor.
 4. In Supabase Auth, enable the Email provider and **require email confirmations**. Set the site URL and allowed redirect URLs for your local and deployed app, including `/?auth=recovery`. Configure custom SMTP before launch so confirmation and password-reset emails reach users reliably; Supabase's default mail service is rate-limited.
-5. Run `npm install` and `npm run dev`.
+5. Run `npm ci` and `npm run dev`.
 
 The migration creates profiles, connected-account metadata, workspace records, and a private file bucket. Row-level security restricts every row and uploaded file to its owner. OAuth access and refresh tokens are deliberately not stored in these client-accessible tables.
 
@@ -30,7 +30,11 @@ On the first sign-in, a two-step welcome setup lets users choose Canvas, Minerva
 
 The Profile & settings page lets an authenticated user update their display name, change their password, and permanently delete their own account. The `20261118131500_backfill_existing_profiles.sql` migration creates profile rows for accounts that existed before the profile table was added; apply all migrations before using Profile & settings. For both the in-app code flow and moderator-sent reset links, configure Authentication → Email Templates → Reset Password to include `{{ .Token }}` and a clickable `{{ .ConfirmationURL }}` link. Keep the recovery redirect allowlist configured as described above.
 
-The optional Academic & career profile stores user-entered education, skills, experience, location, availability, salary preferences, and employer/sector interests under per-user RLS. Apply `20261228120000_student_profile_foundation.sql` before using it. Sector priorities, explore interests, exclusions, and custom sector labels are private to each account. This is profile and preference storage only: the platform does not yet have a shared job/deal catalogue, approved discovery feeds, background search workers, or personalised recommendations. See `docs/student-platform-roadmap.md` for the staged implementation and production gates.
+The optional Academic & career profile stores user-entered education, skills, experience, location, availability, salary preferences, and employer/sector interests under per-user RLS. Apply `20261228120000_student_profile_foundation.sql` before using it. Sector priorities, explore interests, exclusions, and custom sector labels are private to each account.
+
+## Work Experience discovery
+
+The Work Experience sidebar page provides a verified opportunity feed, private recommendations, saved listings, application tracking, reusable searches, and opt-in email alerts. The public catalogue stays empty until a moderator configures an official Greenhouse, Lever, or Ashby board. It does not show fabricated data or guess deadlines and eligibility when a provider omits them. Source refresh runs through the server-side `opportunity-manager` Edge Function; no schedule or source is enabled by this repository change. Student records/searches/alerts use per-user RLS, and moderator source actions are verified server-side. Email is off by default and requires explicit Resend and scheduler configuration. See [Work Experience discovery setup and limitations](docs/opportunity-discovery.md) before applying the migration or enabling any external service.
 
 Account deletion requires the signed-in user's session and typing `DELETE`. The `account-delete` Edge Function removes that user's private Storage files, then deletes their auth account; profile, connections, workspace data, and roles cascade with it. Existing shared announcements are kept but their author reference is cleared. Apply the `20261118124500_account_deletion.sql` migration and deploy the function before enabling account deletion.
 

@@ -3,6 +3,7 @@ import { initializeBudget } from "./src/budget.js";
 import { initializeLectureNotes } from "./src/lecture-notes.js";
 import { initializeCalendar } from "./src/calendar.js";
 import { initializeStudentProfile } from "./src/student-profile.js";
+import { initializeWorkExperience } from "./src/work-experience.js";
 
 const authScreen = document.querySelector("#auth-screen");
 const workspaceShell = document.querySelector("#workspace-shell");
@@ -157,6 +158,7 @@ const pageTitles = {
   budget: "Budget",
   "lecture-notes": "Lecture notes",
   deadlines: "Deadlines",
+  "work-experience": "Work Experience",
   calendar: "Calendar",
   files: "Files",
   outlook: "Outlook",
@@ -210,12 +212,20 @@ const studentProfile = initializeStudentProfile({
   supabase,
   getCurrentUserId: () => currentUserId,
 });
+const workExperience = initializeWorkExperience({
+  supabase,
+  getCurrentUserId: () => currentUserId,
+  getCurrentUserEmail: () => currentUserEmail,
+  getIsModerator: () => isModerator,
+  refreshCalendar: () => calendar.refresh(),
+});
 
 function resetPrivateWorkspace() {
   budget.reset();
   lectureNotes.reset();
   calendar.reset();
   studentProfile.reset();
+  workExperience.reset();
   document.querySelector("#deadline-count").textContent = "0";
   document.querySelector("#file-count").textContent = "0";
   document.querySelector("#connected-count").textContent = "0";
@@ -429,6 +439,7 @@ async function showSignedIn(user) {
       budget.load(user.id),
       lectureNotes.load(user.id),
     ]);
+    await workExperience.load(user.id);
     assistantMessages = [];
     assistantConversation.replaceChildren();
     void loadAssistantProviderStatus(user.id);
@@ -2294,7 +2305,12 @@ moderatorPageNext.addEventListener("click", () => {
   void loadModeratorActivity();
 });
 
-window.addEventListener("hashchange", routeFromHash);
+window.addEventListener("hashchange", () => {
+  routeFromHash();
+  if (window.location.hash === "#work-experience" && currentUserId) {
+    void workExperience.load(currentUserId);
+  }
+});
 handleOAuthReturn();
 routeFromHash();
 

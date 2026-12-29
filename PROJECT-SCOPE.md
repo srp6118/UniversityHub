@@ -10,7 +10,9 @@ The frontend uses Vite, HTML, CSS and JavaScript. Entry points are index.html, s
 
 - Preserve sign-in, confirmation, recovery, profile settings and account deletion.
 - Preserve private budgeting, calendar planning, lecture notes, student profile, moderation and connected-service workflows.
+- Offer a Work Experience discovery page with shared listings from approved public sources, transparent profile-based matching, private application tracking, and explicitly opted-in email alerts.
 - Keep user data owner-scoped and verify permissions server-side. Keep credentials out of client code and Git.
+- Never display fabricated opportunity details; unknown deadlines, eligibility, compensation, and other source-omitted fields stay unknown.
 - Maintain responsive layouts and accessible controls. Check affected flows with appropriate test accounts.
 
 ## Boundaries
