@@ -28,6 +28,7 @@ The frontend build, full dependency audit, static header and CORS tests, and dif
 ## Remaining risks and manual checks
 
 - Report-only CSP does not block script execution yet and has no report collector. Deploy, exercise all supported flows, review violations, then enforce CSP separately.
+- Moderator MFA remains conditional until existing moderators complete the documented staged enrollment rollout; unenrolled moderators are not yet required to use `aal2`.
 - Per-user rate limits do not provide IP/global throttling, concurrency caps, or provider spending controls. Configure Supabase Auth rate limits/CAPTCHA, leaked-password protection, and provider cost alerts.
 - MFA factor recovery is operator-assisted after identity verification; the app does not issue backup codes. Confirm Supabase dashboard recovery controls and publish a support route.
 - Audit-event retention is not automated. Set a documented period and implement/verify purge and backup handling before production launch.

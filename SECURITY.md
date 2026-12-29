@@ -32,6 +32,16 @@ Users can enroll an authenticator app from **Profile & settings → Multi-factor
 
 Save the displayed setup key in a trusted password manager before completing enrollment. The app does not generate backup codes. If all authenticator devices are lost, preserve access to the account and use an established support identity-verification process before an operator removes or resets the user's enrolled factor in Supabase. Confirm the current dashboard's factor-recovery controls and publish a support contact before relying on this procedure. Do not recover an account based only on an unverified email or a request from an unauthenticated person.
 
+### Safe rollout to required moderator MFA
+
+The current code requires `aal2` only for moderators who have enrolled a factor; it does not yet require every moderator to enroll. Before enforcing MFA for all moderators:
+
+1. Confirm TOTP enrollment and operator-assisted recovery in the Supabase project, publish the support contact, and notify all existing moderators of the rollout.
+2. Give existing moderators time to enroll, verify their factor, and safely store the setup key. Track completion without collecting the secrets.
+3. Confirm every active moderator has enrolled and that the recovery process has been rehearsed with an authorized operator.
+4. In a reviewed release, change the moderator guard to require `aal2` for every sensitive action and require enrollment before granting moderator roles to new accounts. Run the synthetic MFA tests before deployment.
+5. Keep recovery identity-verified and audited; do not add an unaudited MFA bypass as a break-glass path.
+
 ## Rate limits and abuse controls
 
 The database-backed limits are per authenticated user, not per IP or per installation. Current limits are 15 assistant chat requests/minute, 20 workspace searches/minute, 20 calendar syncs/minute, 5 AI-provider configuration requests/hour, 10 OAuth starts and disconnects/minute, 10 budget reminder requests/day, 60 presence updates/minute, 1 account deletion/hour, 20 moderator activity reads/minute, 5 moderator reset requests/hour, and 3 moderator member deletions/hour. These are conservative starting values and should be tuned using real operational telemetry.
