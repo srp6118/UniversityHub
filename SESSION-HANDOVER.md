@@ -1,10 +1,10 @@
 # Session handover
 
-Updated 2026-12-29 16:30 UTC.
+Updated 2026-12-29 16:32 UTC.
 
-- Completed — Added shared project documents, persistent coding instructions and worktree guidance.
-- Branch and worktree — docs/project-handover in development/universityhub. Changes are intended for a pull request into develop.
-- Changes — Documentation only. Check git status after the handover commit.
-- Verification — Production build, documentation references and git diff --check passed.
-- Outstanding — Confirm the pull request checks and merge into develop, then promote to main through review. Verify main branch protection.
-- Next — Read the four shared project files, check git status and worktrees, then select the next priority from IMPLEMENTATION-PLAN.md.
+- Completed — Added persistent project documents, coding instructions and worktree guidance. PRs 7 and 8 merged into develop and main. Main protection now requires a pull request and a passing build.
+- Branch and worktree — This status update is on docs/handover-status in development/universityhub. The normal integration branch is develop.
+- Changes — Documentation only. Check git status for local changes before starting.
+- Verification — Production build, document references, diff checks and GitHub build checks passed. No authenticated user flows were tested.
+- Outstanding — Provider and private account flows still need authorised end-to-end verification.
+- Next — Merge this status update through develop and main. Read the four shared project files, inspect Git status and worktrees, then pick the first priority in IMPLEMENTATION-PLAN.md.
