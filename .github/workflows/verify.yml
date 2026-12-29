@@ -69,5 +69,6 @@ jobs:
           npm run test:security
       - name: Stop local Supabase
         if: always()
+        continue-on-error: true
         run: supabase stop --no-backup
       - run: git diff --check
