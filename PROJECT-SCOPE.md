@@ -4,7 +4,7 @@ UniversityHub is a private student workspace for organising university, work and
 
 ## Architecture
 
-The frontend uses Vite, HTML, CSS and JavaScript. Entry points are index.html, script.js and styles.css, with focused modules in src/. Supabase provides authentication, Postgres with row-level security, Storage and Edge Functions. Vercel hosts the frontend. Database migrations and functions live in supabase/.
+The frontend uses Vite, HTML, CSS and JavaScript. Entry points are index.html, script.js and styles.css, with focused modules in src/. Supabase provides authentication, Postgres with row-level security, Storage and Edge Functions. Vercel hosts the frontend. Database migrations and functions live in supabase/. Persistent Antigravity specialist agent definitions and workflow skills live in .agents/, documented in docs/agent-team.md.
 
 ## Core requirements
 
