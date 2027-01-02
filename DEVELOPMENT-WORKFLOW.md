@@ -18,7 +18,9 @@ For a full historical checkout, use `git switch --detach COMMIT` in a clean clon
 
 ## Backups and AI work
 
-Keep private backups outside Git, including uncommitted files and environment configuration. Use the workspace backup script when available. Review Copilot changes before committing and request one bounded task per branch. Keep experiments away from main until reviewed and verified.
+Keep private backups outside Git, including uncommitted files and environment configuration. Use the workspace backup script when available. Review Copilot and Antigravity changes before committing and request one bounded task per branch. Keep experiments away from main until reviewed and verified.
+
+Project-level specialist agent definitions live in `.agents/agents/`, with the coordination skill in `.agents/skills/universityhub-team-workflow/SKILL.md` and team handbook in `docs/agent-team.md`. Use `lead-engineer` to plan cross-cutting tasks, route sensitive changes through the read-only `security-privacy-reviewer`, verify with `testing-quality-engineer`, and prepare pull requests into `develop` with `release-manager`. Run parallel agents only on disjoint files or in separate Git worktrees.
 
 ## Worktrees
 

@@ -6,6 +6,7 @@
 - Budgeting, lecture notes, calendar planning and service connection foundations.
 - Private student career profile and preferences.
 - GitHub build checks, development workflow and recovery documentation.
+- Persistent Antigravity specialist agent team (`.agents/agents/`) and coordination workflow (`docs/agent-team.md`).
 
 ## Current priorities
 
